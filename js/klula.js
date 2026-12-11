@@ -125,10 +125,12 @@
 
   // ---------- Past events ----------
   function pastLine(p) { return [p.guests, p.with ? "With " + p.with : null].filter(Boolean).join(" · "); }
+  // A past event with "link" opens its own page; otherwise the card opens the photo viewer.
   function pcard(p) {
-    return '<button type="button" class="pcard" data-past="' + esc(p.id) + '"><img src="' + esc(p.folder + "/" + p.photos[0]) + '" alt="" loading="lazy">' +
+    var open = p.link ? '<a class="pcard" href="' + esc(p.link) + '">' : '<button type="button" class="pcard" data-past="' + esc(p.id) + '">';
+    return open + '<img src="' + esc(p.folder + "/" + p.photos[0]) + '" alt="" loading="lazy">' +
       '<span><b>' + esc(p.title) + '</b>' + (pastLine(p) ? '<span>' + esc(pastLine(p)) + '</span>' : '') +
-      '<span>' + esc(shortDate(p.date)) + (p.photos.length > 1 ? " · " + p.photos.length + " photos" : "") + '</span></span></button>';
+      '<span>' + esc(shortDate(p.date)) + (p.link ? " · Read more" : (p.photos.length > 1 ? " · " + p.photos.length + " photos" : "")) + '</span></span>' + (p.link ? '</a>' : '</button>');
   }
   function sortedPast() { return S.past.slice().sort(function (a, b) { return pd(b.date) - pd(a.date); }); }
   function renderPast() {
@@ -185,9 +187,9 @@
 
   // ---------- Photo viewer ----------
   var lb = null, lbSet = null, lbI = 0;
-  function openPast(id) {
+  function openPast(id, start) {
     var p = S.past.filter(function (x) { return x.id === id; })[0]; if (!p) return;
-    lbSet = p; lbI = 0; lastFocus = document.activeElement;
+    lbSet = p; lbI = Math.min(Math.max(parseInt(start, 10) || 0, 0), p.photos.length - 1); lastFocus = document.activeElement;
     if (!lb) {
       lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.hidden = true;
       lb.innerHTML = '<div class="top"><div><b id="lb-t"></b><span id="lb-s"></span></div><button type="button" id="lb-x" aria-label="Close">×</button></div>' +
@@ -216,7 +218,7 @@
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (t.closest("[data-close]")) { closeEvent(); return; }
-    var p = t.closest("[data-past]"); if (p) { openPast(p.getAttribute("data-past")); return; }
+    var p = t.closest("[data-past]"); if (p) { openPast(p.getAttribute("data-past"), p.getAttribute("data-i")); return; }
     if (t.closest("a[href^='http']")) return;
     var b = t.closest("[data-ev]"); if (b) { ev.preventDefault(); openEvent(b.getAttribute("data-ev")); }
   });

@@ -1,4 +1,6 @@
 [
+  { "id": "statwetti-2026", "title": "Ir-restawr tal-istatwetti", "date": "2026-11-15", "link": "statwetti.html",
+    "folder": "images/projects/statwetti", "photos": ["after-altar.jpg", "after-side.jpg", "after-detail.jpg", "before-1.jpg", "before-2.jpg", "before-3.jpg", "before-4.jpg", "before-5.jpg"] },
   { "id": "gimgha-stejjer-2026-11", "title": "Ġimgħa Stejjer għat-Tfal", "guests": "Leanne Ellul & Josette Portelli", "with": "Inizjamed", "date": "2026-11-13",
     "folder": "images/past-events/20261113", "photos": ["cover.jpeg", "1.jpeg", "1.jpeg", "2.jpeg", "3.jpeg", "4.jpeg", "5.jpeg", "6.jpeg", "IMG_1041.jpeg"] },
   { "id": "gimgha-stejjer-2026-08", "title": "Ġimgħa Stejjer", "guests": "Ħaley Xuereb & Yanika Attard", "with": "Inizjamed", "date": "2026-08-07",
