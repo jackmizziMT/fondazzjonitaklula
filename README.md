@@ -24,4 +24,4 @@ Event details can be linked directly, e.g. `events.html#evt-004`.
 
 ## Updating the stylesheet or script
 
-Every page loads `css/klula.css?v=DATE` and `js/klula.js?v=DATE`. When you change either file, change the date after `?v=` on all pages (search and replace across the .html files) so visitors' browsers fetch the new copy instead of reusing an old one. Editing the .json files needs no change: the site always fetches fresh copies of those.
+Every page loads `css/klula.css?v=VERSION` and `js/klula.js?v=VERSION`. When you change either file, change the value after `?v=` (for example the date) on all pages (search and replace across the .html files) so visitors' browsers fetch the new copy instead of reusing an old one. Editing the .json files needs no change: the site always fetches fresh copies of those.
