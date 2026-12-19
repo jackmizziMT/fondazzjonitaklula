@@ -63,7 +63,8 @@
   // ---------- Home: featured + rows ----------
   function emptyState() {
     return '<div class="empty"><h3>Qed nippjanaw aktar attivitajiet</h3><p>There are no events scheduled right now. Follow us on Facebook for the next date, or look back at what we have done so far.</p>' +
-      '<div><a class="btn" href="events.html#past">See past events</a></div></div>';
+      '<div><a class="btn" href="events.html#past">See past events</a></div>' +
+      '<div class="enl"><p>Subscribe to our newsletter and we\'ll let you know when the next one is announced.</p>' + nlForm("nl-empty") + '</div></div>';
   }
   function renderHome(up) {
     var box = $("ev"); if (!box) return;
@@ -284,6 +285,71 @@
       err.hidden = false; btn.disabled = false; btn.textContent = "Send message";
     });
   });
+
+
+  // ---------- Newsletter ----------
+  var NL_KEY = "klula-newsletter", NL_DAYS = 120;
+  function nlForm(id) {
+    return '<form class="nl-form" action="/api/subscribe" method="post" novalidate>' +
+      '<label class="vh" for="' + id + '">Your email address</label>' +
+      '<input id="' + id + '" type="email" name="email" required autocomplete="email" placeholder="Your email address">' +
+      '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<button class="btn" type="submit">Subscribe</button><p class="nl-msg" role="status" aria-live="polite"></p></form>';
+  }
+  // Remembers only that the box was closed or the visitor subscribed, in their own browser.
+  function nlGet() { try { return JSON.parse(localStorage.getItem(NL_KEY) || "null"); } catch (e) { return null; } }
+  function nlSet(v) { try { localStorage.setItem(NL_KEY, JSON.stringify(v)); } catch (e) {} }
+  var NL_OK = "Grazzi! Check your inbox and click the link to confirm.";
+  var NL_ERR = "Sorry, that didn't work. Please try again, or email us at info@fondazzjonitaklula.mt.";
+  document.addEventListener("submit", function (ev) {
+    var f = ev.target; if (!f.classList || !f.classList.contains("nl-form")) return;
+    ev.preventDefault();
+    var input = f.querySelector('input[type="email"]'), msg = f.querySelector(".nl-msg"), btn = f.querySelector("button");
+    var email = (input.value || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "Please enter a valid email address."; msg.className = "nl-msg err"; input.focus(); return; }
+    btn.disabled = true; msg.textContent = "Sending..."; msg.className = "nl-msg";
+    fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email, website: f.querySelector(".hp").value }) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+      .then(function (d) {
+        if (d.ok) { msg.textContent = NL_OK; msg.className = "nl-msg ok"; input.value = ""; nlSet({ done: true }); }
+        else { msg.textContent = d.error === "invalid" ? "Please enter a valid email address." : NL_ERR; msg.className = "nl-msg err"; btn.disabled = false; }
+      })
+      .catch(function () { msg.textContent = NL_ERR; msg.className = "nl-msg err"; btn.disabled = false; });
+  });
+  function toast(html) {
+    var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.innerHTML = html +
+      '<button type="button" aria-label="Close">×</button>';
+    document.body.appendChild(t);
+    t.querySelector("button").addEventListener("click", function () { t.remove(); });
+    setTimeout(function () { t.classList.add("on"); }, 50); setTimeout(function () { t.remove(); }, 9000);
+  }
+  (function () {
+    var q = new URLSearchParams(location.search), shown = false;
+    if (q.has("subscribed") || q.has("nl")) {
+      if (q.get("subscribed")) { nlSet({ done: true }); toast("<b>Grazzi!</b> You're now subscribed to our newsletter."); }
+      else if (q.get("nl") === "sent") { nlSet({ done: true }); toast("<b>Grazzi!</b> Check your inbox and click the link to confirm."); }
+      else if (q.get("nl") === "error") { toast(NL_ERR); }
+      q.delete("subscribed"); q.delete("nl");
+      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+      return;
+    }
+    if (/(contact|privacy)\.html$/.test(location.pathname)) return;
+    var st = nlGet(); if (st && (st.done || (st.closed && Date.now() - st.closed < NL_DAYS * 864e5))) return;
+    function show() {
+      if (shown) return; shown = true;
+      window.removeEventListener("scroll", onScroll);
+      var b = document.createElement("aside"); b.className = "nlbox"; b.setAttribute("aria-labelledby", "nlbox-h");
+      b.innerHTML = '<button type="button" class="x" aria-label="Close">×</button><h3 id="nlbox-h">Ibqa\' aġġornat</h3>' +
+        '<p>Get news of our events and projects by email.</p>' + nlForm("nl-box") +
+        '<p class="fine">You can unsubscribe at any time. <a href="privacy.html">Privacy notice</a></p>';
+      document.body.appendChild(b);
+      requestAnimationFrame(function () { b.classList.add("on"); });
+      b.querySelector(".x").addEventListener("click", function () { var s = nlGet() || {}; if (!s.done) nlSet({ closed: Date.now() }); b.remove(); });
+    }
+    function onScroll() { var h = document.documentElement; if ((h.scrollTop + innerHeight) / h.scrollHeight > 0.5) show(); }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    setTimeout(show, 25000);
+  })();
 
   // ---------- Load ----------
   Promise.all([getJSON("events.json"), getJSON("activities.json"), getJSON("past-events.json")]).then(function (r) {
