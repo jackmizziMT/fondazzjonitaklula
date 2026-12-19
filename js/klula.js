@@ -148,7 +148,7 @@
     S.past.forEach(function (p) { if (p.event) byId[p.event] = 1; byDate[p.date] = 1; });
     S.events.forEach(function (e) {
       if (pd(e.date) >= t || byId[e.id] || byDate[e.date]) return;
-      var p = { id: e.id, title: e.title_mt || e.title, date: e.date, guests: e.guests, with: e.with, recap: e.recap };
+      var p = { id: e.id, title: e.title_mt || e.title, date: e.date, guests: e.guests, with: e.with, recap: e.recap, recap_mt: e.recap_mt };
       if (e.folder && e.photos && e.photos.length) { p.folder = e.folder; p.photos = e.photos; } else { p.ev = e; }
       S.past.push(p);
     });
@@ -214,7 +214,7 @@
     if (!lb) {
       lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.hidden = true;
       lb.innerHTML = '<div class="top"><div><b id="lb-t"></b><span id="lb-s"></span></div><button type="button" id="lb-x" aria-label="Close">×</button></div>' +
-        '<div class="stage"><img id="lb-img" alt=""></div><div class="ctl"><button type="button" id="lb-p" aria-label="Previous photo">‹</button><span id="lb-n"></span><button type="button" id="lb-nx" aria-label="Next photo">›</button></div><p class="rc" id="lb-r"></p>';
+        '<div class="stage"><img id="lb-img" alt=""></div><div class="ctl"><button type="button" id="lb-p" aria-label="Previous photo">‹</button><span id="lb-n"></span><button type="button" id="lb-nx" aria-label="Next photo">›</button></div><div class="rc" id="lb-r"></div>';
       document.body.appendChild(lb);
       $("lb-x").addEventListener("click", closePast);
       $("lb-p").addEventListener("click", function () { stepPast(-1); });
@@ -223,7 +223,8 @@
     }
     $("lb-t").textContent = p.title;
     $("lb-s").textContent = [pastLine(p), shortDate(p.date)].filter(Boolean).join(" · ");
-    $("lb-r").textContent = p.recap || ""; $("lb-r").hidden = !p.recap;
+    $("lb-r").innerHTML = (p.recap_mt ? '<p lang="mt">' + esc(p.recap_mt) + '</p>' : '') + (p.recap ? '<p class="en">' + esc(p.recap) + '</p>' : '');
+    $("lb-r").hidden = !(p.recap || p.recap_mt);
     showPast(); lb.hidden = false; document.body.style.overflow = "hidden"; $("lb-x").focus();
   }
   function showPast() {

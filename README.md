@@ -35,5 +35,5 @@ To add photos later, put them in a folder under `images/past-events/` and add tw
     "folder": "images/past-events/20261218kuncert",
     "photos": ["cover.jpg", "1.jpg", "2.jpg"]
 
-The first photo is the cover. You can also add `"recap"` with a short write-up of how the event went; it shows under the photos. Older events kept in `past-events.json` still work as before; an entry there with `"event": "evt-005"` (or the same date) takes the place of the automatic card.
+The first photo is the cover. You can also add a short write-up of how the event went, `"recap_mt"` in Maltese and `"recap"` in English; both show under the photos, Maltese first. Older events kept in `past-events.json` still work as before; an entry there with `"event": "evt-005"` (or the same date) takes the place of the automatic card.
 
