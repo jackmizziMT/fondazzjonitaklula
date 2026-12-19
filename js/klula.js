@@ -223,8 +223,11 @@
     }
     $("lb-t").textContent = p.title;
     $("lb-s").textContent = [pastLine(p), shortDate(p.date)].filter(Boolean).join(" · ");
-    $("lb-r").innerHTML = (p.recap_mt ? '<p lang="mt">' + esc(p.recap_mt) + '</p>' : '') + (p.recap ? '<p class="en">' + esc(p.recap) + '</p>' : '');
+    var two = p.recap_mt && p.recap;
+    $("lb-r").innerHTML = (p.recap_mt ? (two ? '<span class="lab">Malti</span>' : '') + '<p lang="mt">' + esc(p.recap_mt) + '</p>' : '') +
+      (p.recap ? (two ? '<span class="lab">English</span>' : '') + '<p>' + esc(p.recap) + '</p>' : '');
     $("lb-r").hidden = !(p.recap || p.recap_mt);
+    lb.classList.toggle("rcx", !!(p.recap || p.recap_mt)); lb.scrollTop = 0;
     showPast(); lb.hidden = false; document.body.style.overflow = "hidden"; $("lb-x").focus();
   }
   function showPast() {
