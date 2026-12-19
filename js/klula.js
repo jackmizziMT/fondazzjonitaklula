@@ -27,7 +27,7 @@
   }
   function $(id) { return document.getElementById(id); }
   function getJSON(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); }).catch(function () { return []; }); }
-  function regState(e) { return e.registration_closed ? "closed" : (e.register ? "open" : "none"); }
+  function regState(e) { if (pd(e.date) < today()) return "none"; return e.registration_closed ? "closed" : (e.register ? "open" : "none"); }
 
   // ---------- Poster slot ----------
   function genPoster(e) {
@@ -126,11 +126,32 @@
   // ---------- Past events ----------
   function pastLine(p) { return [p.guests, p.with ? "With " + p.with : null].filter(Boolean).join(" · "); }
   // A past event with "link" opens its own page; otherwise the card opens the photo viewer.
+  function src(p, f) { return p.folder ? p.folder + "/" + f : f; }
+  // A past event without photos yet (taken from events.json) opens its event details instead.
   function pcard(p) {
+    if (p.ev) {
+      var e = p.ev;
+      return '<button type="button" class="pcard nophoto" data-ev="' + esc(e.id) + '">' +
+        (e.poster ? '<img src="' + esc(e.poster) + '" alt="" loading="lazy">' : genPoster(e)) +
+        '<span><b>' + esc(p.title) + '</b><span>' + esc(shortDate(p.date)) + '</span></span></button>';
+    }
     var open = p.link ? '<a class="pcard" href="' + esc(p.link) + '">' : '<button type="button" class="pcard" data-past="' + esc(p.id) + '">';
-    return open + '<img src="' + esc(p.folder + "/" + p.photos[0]) + '" alt="" loading="lazy">' +
+    return open + '<img src="' + esc(src(p, p.photos[0])) + '" alt="" loading="lazy">' +
       '<span><b>' + esc(p.title) + '</b>' + (pastLine(p) ? '<span>' + esc(pastLine(p)) + '</span>' : '') +
       '<span>' + esc(shortDate(p.date)) + (p.link ? " · Read more" : (p.photos.length > 1 ? " · " + p.photos.length + " photos" : "")) + '</span></span>' + (p.link ? '</a>' : '</button>');
+  }
+  // Events from events.json whose date has passed join the past events automatically,
+  // unless past-events.json already has an entry for them ("event": id, or the same date).
+  // Add "folder" and "photos" to the event in events.json and its card becomes a photo gallery.
+  function mergePast() {
+    var t = today(), byId = {}, byDate = {};
+    S.past.forEach(function (p) { if (p.event) byId[p.event] = 1; byDate[p.date] = 1; });
+    S.events.forEach(function (e) {
+      if (pd(e.date) >= t || byId[e.id] || byDate[e.date]) return;
+      var p = { id: e.id, title: e.title_mt || e.title, date: e.date };
+      if (e.folder && e.photos && e.photos.length) { p.folder = e.folder; p.photos = e.photos; } else { p.ev = e; }
+      S.past.push(p);
+    });
   }
   function sortedPast() { return S.past.slice().sort(function (a, b) { return pd(b.date) - pd(a.date); }); }
   function renderPast() {
@@ -206,7 +227,7 @@
   }
   function showPast() {
     var n = lbSet.photos.length;
-    $("lb-img").src = lbSet.folder + "/" + lbSet.photos[lbI];
+    $("lb-img").src = src(lbSet, lbSet.photos[lbI]);
     $("lb-img").alt = lbSet.title + ", photo " + (lbI + 1) + " of " + n;
     $("lb-n").textContent = (lbI + 1) + " / " + n;
     $("lb-p").hidden = $("lb-nx").hidden = n < 2;
@@ -264,7 +285,7 @@
 
   // ---------- Load ----------
   Promise.all([getJSON("events.json"), getJSON("activities.json"), getJSON("past-events.json")]).then(function (r) {
-    S.events = r[0] || []; S.acts = r[1] || []; S.past = r[2] || [];
+    S.events = r[0] || []; S.acts = r[1] || []; S.past = r[2] || []; mergePast();
     var up = upcoming();
     renderStrip(up); renderHome(up); renderEventsPage(up); renderActs(); renderPast(); openFromHash();
   });
