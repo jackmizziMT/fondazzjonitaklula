@@ -288,7 +288,7 @@
 
 
   // ---------- Newsletter ----------
-  var NL_KEY = "klula-newsletter", NL_DAYS = 120;
+  var NL_KEY = "klula-newsletter";
   function nlForm(id) {
     return '<form class="nl-form" action="/api/subscribe" method="post" novalidate>' +
       '<label class="vh" for="' + id + '">Your email address</label>' +
@@ -296,7 +296,7 @@
       '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<button class="btn" type="submit">Subscribe</button><p class="nl-msg" role="status" aria-live="polite"></p></form>';
   }
-  // Remembers only that the box was closed or the visitor subscribed, in their own browser.
+  // Remembers, in the visitor's own browser only, that they subscribed (kept) or closed the box (this visit only).
   function nlGet() { try { return JSON.parse(localStorage.getItem(NL_KEY) || "null"); } catch (e) { return null; } }
   function nlSet(v) { try { localStorage.setItem(NL_KEY, JSON.stringify(v)); } catch (e) {} }
   var NL_OK = "Grazzi! Check your inbox and click the link to confirm.";
@@ -334,7 +334,8 @@
       return;
     }
     if (/(contact|privacy)\.html$/.test(location.pathname)) return;
-    var st = nlGet(); if (st && (st.done || (st.closed && Date.now() - st.closed < NL_DAYS * 864e5))) return;
+    var st = nlGet(); if (st && st.done) return;
+    try { if (sessionStorage.getItem(NL_KEY + "-closed")) return; } catch (e) {}
     function show() {
       if (shown) return; shown = true;
       window.removeEventListener("scroll", onScroll);
@@ -344,7 +345,7 @@
         '<p class="fine">You can unsubscribe at any time. <a href="privacy.html">Privacy notice</a></p>';
       document.body.appendChild(b);
       requestAnimationFrame(function () { b.classList.add("on"); });
-      b.querySelector(".x").addEventListener("click", function () { var s = nlGet() || {}; if (!s.done) nlSet({ closed: Date.now() }); b.remove(); });
+      b.querySelector(".x").addEventListener("click", function () { try { sessionStorage.setItem(NL_KEY + "-closed", "1"); } catch (e) {} b.remove(); });
     }
     function onScroll() { var h = document.documentElement; if ((h.scrollTop + innerHeight) / h.scrollHeight > 0.5) show(); }
     window.addEventListener("scroll", onScroll, { passive: true });
