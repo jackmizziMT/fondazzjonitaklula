@@ -1,6 +1,7 @@
 // Newsletter sign-up: adds the email to the Sender group "Website sign-ups",
 // which starts the double opt-in automation in Sender.
-// Needs the secret SENDER_API_TOKEN (Cloudflare Pages > Settings > Variables and Secrets).
+// Needs the Sender token as a secret in Cloudflare Pages > Settings > Variables and Secrets,
+// named SENDER_API_TOKEN or "Sender.net API Token".
 // SENDER_GROUP_ID is optional; it defaults to the "Website sign-ups" group.
 const API = "https://api.sender.net/v2";
 const DEFAULT_GROUP = "b2E1PM";
@@ -25,7 +26,7 @@ export async function onRequestPost({ request, env }) {
   email = String(email || "").trim().toLowerCase();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return reply(false, 400, "invalid");
 
-  const token = env.SENDER_API_TOKEN;
+  const token = env.SENDER_API_TOKEN || env["Sender.net API Token"];
   if (!token) return reply(false, 500, "config");
   const group = env.SENDER_GROUP_ID || DEFAULT_GROUP;
   const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" };
