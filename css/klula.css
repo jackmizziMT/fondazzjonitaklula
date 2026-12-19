@@ -362,6 +362,10 @@ a.pcard { text-decoration: none; }
 .policy a, .fine a, .foot .cp a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .fine { font-size: .85rem; color: var(--muted); margin-top: 10px; }
 
+/* Past event still waiting for photos: show the top of its poster */
+.pcard.nophoto img { object-position: center 20%; }
+.pcard.nophoto .gp { aspect-ratio: 1; }
+
 /* ---------- Narrow screens ---------- */
 @media (max-width: 900px) {
   .feat, .feat.gen { grid-template-columns: 140px minmax(0, 1fr); }
