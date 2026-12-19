@@ -2,7 +2,7 @@
   {
     "id": "evt-003",
     "title": "Ġimgħa Stejjer Għat-Tfal",
-    "date": "2026-10-23",
+    "date": "2026-11-13",
     "time": "18:30 – 20:30",
     "location": "Ċentru Santa Luċija, Għawdex",
     "audience": "Ages 5 to 12",
@@ -39,6 +39,10 @@
     "description_mt": "Kunċert b'kant tradizzjonali tal-Milied mit-tfal tar-raħal. Wara l-kant tat-tfal, ser jkun hemm performance minn Golden Harmony String Quartet. It-tfal mir-raħal li jafu jdoqqu xi strument sejrin jingħataw opportunità li juru t-talent tagħhom matul il-kunċert.",
     "tag": "Culture",
     "free": true,
-    "poster": "images/poster-kuncert-tal-milied-2026.jpg"
+    "poster": "images/poster-kuncert-tal-milied-2026.jpg",
+    "guests": "Golden Harmony String Quartet",
+    "recap": "A full house filled the church of Santa Luċija for this year's Christmas concert. The evening opened with four young musicians, Amyra Cassar, Luca Cefai, Nicolai Buttigieg and Jadyn Grech, playing hymns and Christmas carols. The Golden Harmony String Quartet followed: Luca Mercieca, Alyssia Cardona and Miriana Falzon on violin, and Glenn Mifsud on cello, a quartet that sets out to bring classical music closer to younger generations. Their programme ranged from Bach's Air on the G String, Vivaldi's Autumn and Pachelbel's Canon in D to Carol of the Bells and Ding Dong Merrily on High. To close, books were given to the children who took part in Ġimgħa Stejjer Għat-Tfal and the Festival tad-Dawl, followed by Christmas wishes from the Fondazzjoni.",
+    "folder": "images/past-events/20261218kuncert",
+    "photos": ["kwartett.jpg", "udjenza.jpg"]
   }
 ]
